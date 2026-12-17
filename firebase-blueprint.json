@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil del usuario autenticado con Google, su plan de suscripción y estado de su imagen de bienvenida personalizada.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID del usuario."
+        },
+        "email": {
+          "type": "string",
+          "description": "Correo electrónico de Google registrado."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nombre para mostrar del usuario."
+        },
+        "planTier": {
+          "type": "string",
+          "enum": ["free", "spark", "pro"],
+          "description": "Plan activo del usuario (free, spark $11.99, pro $19.99)."
+        },
+        "welcomeImageReady": {
+          "type": "boolean",
+          "description": "Indica si la imagen de bienvenida personalizada fue generada."
+        },
+        "welcomeImagePrompt": {
+          "type": "string",
+          "description": "Prompt utilizado para la imagen de bienvenida única del correo."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal del servidor (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal de última actualización (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "email", "displayName", "planTier", "welcomeImageReady", "createdAt", "updatedAt"]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "Sesión de conversación con el agente de Nexus AI.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID del propietario."
+        },
+        "title": {
+          "type": "string",
+          "description": "Título breve de la conversación."
+        },
+        "agentRole": {
+          "type": "string",
+          "enum": ["general", "video_director", "novelist", "prompt_engineer", "support"],
+          "description": "Especialidad del agente que atiende el chat."
+        },
+        "lastMessage": {
+          "type": "string",
+          "description": "Vista previa del último mensaje."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Cantidad de mensajes en la sesión."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal del servidor (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal de última actualización (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "title", "agentRole", "lastMessage", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Mensaje individual dentro de una sesión de chat con el agente Nexus AI.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID del propietario."
+        },
+        "sender": {
+          "type": "string",
+          "enum": ["user", "agent"],
+          "description": "Emisor del mensaje."
+        },
+        "agentRole": {
+          "type": "string",
+          "description": "Rol del agente que respondió."
+        },
+        "text": {
+          "type": "string",
+          "description": "Contenido del mensaje."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal del servidor (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "sender", "agentRole", "text", "createdAt"]
+    },
+    "SavedCreation": {
+      "title": "SavedCreation",
+      "description": "Contenido generado con cualquiera de las 18+ herramientas de Nexus AI.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID del propietario."
+        },
+        "toolId": {
+          "type": "string",
+          "description": "Identificador de la herramienta usada."
+        },
+        "toolTitle": {
+          "type": "string",
+          "description": "Nombre legible de la herramienta."
+        },
+        "category": {
+          "type": "string",
+          "description": "Categoría de la herramienta."
+        },
+        "promptInput": {
+          "type": "string",
+          "description": "Instrucción o tema ingresado por el usuario."
+        },
+        "outputText": {
+          "type": "string",
+          "description": "Resultado generado por la IA."
+        },
+        "isFavorite": {
+          "type": "boolean",
+          "description": "Si el usuario marcó la creación como favorita."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal del servidor (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca temporal de última actualización (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "toolId", "toolTitle", "category", "promptInput", "outputText", "isFavorite", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfil privado del usuario autenticado con Google, plan y estado de bienvenida."
+    },
+    "/users/{userId}/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatSession" },
+      "description": "Sesiones de chat del usuario con el agente de Nexus AI."
+    },
+    "/users/{userId}/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Mensajes pertenecientes a una sesión de chat."
+    },
+    "/users/{userId}/creations/{creationId}": {
+      "schema": { "$ref": "#/entities/SavedCreation" },
+      "description": "Biblioteca de guiones, prompts y textos generados con las herramientas de Nexus AI."
+    }
+  }
+}
