@@ -47,7 +47,7 @@ class GeminiLiveManager {
         val systemText = buildString {
             appendLine(agentRole.systemPrompt)
             appendLine()
-            appendLine("Estás atendiendo una llamada de voz en tiempo real en español dentro de Nexus AI.")
+            appendLine("Estás atendiendo una llamada de voz en tiempo real en español dentro de LuminAI.")
             appendLine("Responde de forma natural, conversacional, clara y concisa (como en una llamada telefónica útil).")
         }
 

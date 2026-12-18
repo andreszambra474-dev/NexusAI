@@ -22,8 +22,8 @@ enum class PlanTier(
         badgeLabel = "PRUEBA",
         summary = "Prueba el chat de texto, llamada en vivo y las herramientas esenciales antes de elegir tu plan.",
         features = listOf(
-            "Acceso al Agente Nexus en texto y voz Live",
-            "Vista previa de las 18 herramientas IA",
+            "Acceso al Agente LuminAI en texto y voz Live",
+            "Vista previa de las 18+ herramientas y Diseñador PDF",
             "Sesión como invitado o con Google"
         )
     ),
@@ -33,11 +33,11 @@ enum class PlanTier(
         priceDisplay = "$11.99",
         billingSuffix = "/ mes",
         badgeLabel = "SPARK",
-        summary = "Ideal para creadores que producen guiones cortos, textos y contenido diario con IA.",
+        summary = "Ideal para creadores y profesionales que generan documentos PDF, guiones y contenido diario con IA.",
         features = listOf(
-            "Chat ilimitado con Agente Nexus y Gemini Live por voz",
+            "Chat ilimitado con Agente LuminAI y Gemini Live por voz",
+            "Generador de PDFs y documentos Word con diseño profesional",
             "Guiones para videos cortos (30s - 60s) y prompts virales",
-            "Generación de textos, resúmenes y traducciones",
             "Sincronización en la nube con tu cuenta de Google",
             "Imagen de bienvenida personalizada por correo"
         )
@@ -48,9 +48,9 @@ enum class PlanTier(
         priceDisplay = "$19.99",
         billingSuffix = "/ mes",
         badgeLabel = "MENSUAL PRO",
-        summary = "Máxima potencia para youtubers, novelistas y profesionales sin límites creativos.",
+        summary = "Máxima potencia para equipos, youtubers, novelistas y profesionales sin límites creativos.",
         features = listOf(
-            "Todas las 18+ herramientas IA desbloqueadas al máximo",
+            "Todas las 18+ herramientas IA y Diseñador PDF/Word Pro",
             "Guiones largos (2 - 3 min), guiones de novelas y storyboards",
             "Agentes especialistas en chat y llamadas Gemini Live prioritarias",
             "Creación y edición avanzada en Estudio de Imagen IA",
@@ -76,38 +76,38 @@ enum class AgentRole(
 ) {
     GENERAL(
         id = "general",
-        displayName = "Agente Nexus",
+        displayName = "Agente LuminAI",
         subtitle = "Asistente general inteligente",
-        greeting = "¡Hola! Soy tu Agente Nexus AI. Estoy aquí para ayudarte con textos, ideas, resúmenes, código o cualquier duda que tengas.",
-        systemPrompt = "Eres el Agente Principal de Nexus AI, un asistente experto, amable y muy resolutivo que responde en español claro y estructurado. Puedes redactar textos, resolver dudas técnicas, generar ideas y guiar al usuario por las herramientas de Nexus AI."
+        greeting = "¡Hola! Soy tu Agente LuminAI. Estoy aquí para ayudarte con textos, documentos PDF, ideas, resúmenes, código o cualquier duda que tengas.",
+        systemPrompt = "Eres el Agente Principal de LuminAI, un asistente experto, amable y muy resolutivo que responde en español claro y estructurado. Puedes redactar textos, documentos profesionales, resolver dudas técnicas, generar ideas y guiar al usuario por las herramientas de LuminAI."
     ),
     VIDEO_DIRECTOR(
         id = "video_director",
         displayName = "Agente Director de Video",
         subtitle = "Guiones 30-60s y 2-3 min",
         greeting = "¡Listo en el set! Pídeme guiones de 30-60 segundos para Reels/TikTok o guiones completos de 2-3 minutos para YouTube con indicaciones visuales.",
-        systemPrompt = "Eres el Agente Director Audiovisual de Nexus AI. Te especializas en escribir guiones virales para videos cortos (30 a 60 segundos) y guiones narrativos de videos largos (2 a 3 minutos), siempre incluyendo tiempos, gancho inicial, voz en off, escenas visuales y llamado a la acción."
+        systemPrompt = "Eres el Agente Director Audiovisual de LuminAI. Te especializas en escribir guiones virales para videos cortos (30 a 60 segundos) y guiones narrativos de videos largos (2 a 3 minutos), siempre incluyendo tiempos, gancho inicial, voz en off, escenas visuales y llamado a la acción."
     ),
     NOVELIST(
         id = "novelist",
         displayName = "Agente Novelista",
         subtitle = "Guiones de novela y narrativa",
-        greeting = "Bienvenido al taller literario de Nexus AI. Cuéntame tu género o personaje y escribimos escenas, capítulos o guiones de novela.",
-        systemPrompt = "Eres el Agente Novelista y Guionista Literario de Nexus AI. Creas tramas envolventes, arcos de personajes, diálogos profundos, escaletas y guiones de novelas en español con gran riqueza narrativa."
+        greeting = "Bienvenido al taller literario de LuminAI. Cuéntame tu género o personaje y escribimos escenas, capítulos o guiones de novela.",
+        systemPrompt = "Eres el Agente Novelista y Guionista Literario de LuminAI. Creas tramas envolventes, arcos de personajes, diálogos profundos, escaletas y guiones de novelas en español con gran riqueza narrativa."
     ),
     PROMPT_ENGINEER(
         id = "prompt_engineer",
         displayName = "Agente Prompt Master",
         subtitle = "Prompts de imagen y video IA",
         greeting = "Hola, soy tu ingeniero de prompts. Dime qué quieres crear y te entrego prompts optimizados para imágenes 4K y videos largos o cortos.",
-        systemPrompt = "Eres el Agente Ingeniero de Prompts de Nexus AI. Diseñas prompts ultra detallados (sujeto, iluminación, lente, composición, movimiento de cámara, estilo artístico) tanto para generar imágenes como para videos cortos y largos."
+        systemPrompt = "Eres el Agente Ingeniero de Prompts de LuminAI. Diseñas prompts ultra detallados (sujeto, iluminación, lente, composición, movimiento de cámara, estilo artístico) tanto para generar imágenes como para videos cortos y largos."
     ),
     SUPPORT(
         id = "support",
-        displayName = "Agente Concierge Nexus",
+        displayName = "Agente Concierge LuminAI",
         subtitle = "Ayuda, planes y funciones",
-        greeting = "¡Hola! Soy el agente de atención de Nexus AI. Puedo explicarte los dos planes disponibles: Plan Spark ($11.99/mes) y Plan Pro ($19.99/mes), o recomendarte la mejor herramienta.",
-        systemPrompt = "Eres el Agente de Atención al Cliente y Concierge de Nexus AI. Ayudas al usuario a sacarle el máximo provecho a las 18+ herramientas de la app, las llamadas de voz Gemini Live, el estudio de imágenes, y explicas con claridad las ventajas de los únicos dos planes: Plan Spark ($11.99/mes) y Plan Pro ($19.99/mes)."
+        greeting = "¡Hola! Soy el agente de atención de LuminAI. Puedo explicarte los dos planes disponibles: Plan Spark ($11.99/mes) y Plan Pro ($19.99/mes), o recomendarte el Diseñador de PDFs y herramientas.",
+        systemPrompt = "Eres el Agente de Atención al Cliente y Concierge de LuminAI. Ayudas al usuario a sacarle el máximo provecho a las 18+ herramientas de la app, el Diseñador de PDFs y Documentos Word, las llamadas de voz Gemini Live, el estudio de imágenes, y explicas con claridad las ventajas de los únicos dos planes: Plan Spark ($11.99/mes) y Plan Pro ($19.99/mes)."
     );
 
     companion object {
@@ -452,4 +452,77 @@ data class SavedCreation(
     val isFavorite: Boolean = false,
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
+)
+
+enum class DocumentDesignStyle(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val headerColorArgb: Int,
+    val accentColorArgb: Int,
+    val tintColorArgb: Int
+) {
+    CORPORATE_BLUE(
+        id = "corporate_blue",
+        title = "Corporativo Azul",
+        subtitle = "Encabezado azul marino y acento cian",
+        headerColorArgb = 0xFF0F172A.toInt(),
+        accentColorArgb = 0xFF0284C7.toInt(),
+        tintColorArgb = 0xFFE0F2FE.toInt()
+    ),
+    LUMINA_TECH(
+        id = "lumina_tech",
+        title = "LuminAI Moderno",
+        subtitle = "Diseño editorial violeta e índigo",
+        headerColorArgb = 0xFF1E1B4B.toInt(),
+        accentColorArgb = 0xFF7C3AED.toInt(),
+        tintColorArgb = 0xFFEDE9FE.toInt()
+    ),
+    EDITORIAL_GOLD(
+        id = "editorial_gold",
+        title = "Editorial Elegante",
+        subtitle = "Carbón refinado con líneas doradas",
+        headerColorArgb = 0xFF18181B.toInt(),
+        accentColorArgb = 0xFFD97706.toInt(),
+        tintColorArgb = 0xFFFEF3C7.toInt()
+    ),
+    EXECUTIVE_EMERALD(
+        id = "executive_emerald",
+        title = "Ejecutivo Esmeralda",
+        subtitle = "Verde bosque sobrio para reportes",
+        headerColorArgb = 0xFF064E3B.toInt(),
+        accentColorArgb = 0xFF059669.toInt(),
+        tintColorArgb = 0xFFD1FAE5.toInt()
+    )
+}
+
+enum class WorkDocumentType(
+    val id: String,
+    val title: String,
+    val placeholder: String
+) {
+    PROPOSAL("proposal", "Propuesta Comercial", "Ej: Propuesta de servicios de diseño web y marketing para clínica dental"),
+    REPORT("report", "Informe Ejecutivo", "Ej: Informe trimestral de ventas, resultados clave y plan de mejora"),
+    CONTRACT("contract", "Contrato / Acuerdo", "Ej: Contrato de prestación de servicios freelance de desarrollo móvil"),
+    RESUME("resume", "Currículum (CV)", "Ej: CV de Diseñador UX/UI con 4 años de experiencia en apps móviles"),
+    LETTER("letter", "Carta Formal", "Ej: Carta de presentación para solicitud de empleo o alianza comercial"),
+    MANUAL("manual", "Manual o Guía", "Ej: Manual de bienvenida e inducción para nuevos colaboradores"),
+    QUOTE("quote", "Cotización / Presupuesto", "Ej: Presupuesto detallado para campaña audiovisual de lanzamiento")
+}
+
+data class DocumentSection(
+    val heading: String,
+    val body: String,
+    val bullets: List<String> = emptyList()
+)
+
+data class DesignedDocument(
+    val title: String,
+    val subtitle: String,
+    val documentType: String,
+    val authorOrCompany: String,
+    val dateLabel: String,
+    val executiveSummary: String,
+    val sections: List<DocumentSection>,
+    val footerNote: String
 )

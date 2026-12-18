@@ -53,6 +53,7 @@ import com.example.data.signOutGoogle
 import com.example.domain.AiTool
 import com.example.ui.screens.AgentChatScreen
 import com.example.ui.screens.AuthScreen
+import com.example.ui.screens.DocumentDesignerScreen
 import com.example.ui.screens.HomeWelcomeScreen
 import com.example.ui.screens.ImageStudioScreen
 import com.example.ui.screens.PlansScreen
@@ -170,6 +171,7 @@ private fun NexusMainShell(
     var currentTab by rememberSaveable { mutableStateOf(NexusTab.HOME) }
     var selectedTool by remember { mutableStateOf<AiTool?>(null) }
     var openImageEditorMode by rememberSaveable { mutableStateOf(false) }
+    var showDocumentDesigner by rememberSaveable { mutableStateOf(false) }
 
     val userProfile by viewModel.userProfile.collectAsStateWithLifecycle()
     val selectedPlan by viewModel.selectedPlan.collectAsStateWithLifecycle()
@@ -188,6 +190,8 @@ private fun NexusMainShell(
     val statusToast by viewModel.statusToast.collectAsStateWithLifecycle()
     val liveCallState by viewModel.liveCallState.collectAsStateWithLifecycle()
     val selectedLiveVoice by viewModel.selectedLiveVoice.collectAsStateWithLifecycle()
+    val documentDesignerState by viewModel.documentDesignerState.collectAsStateWithLifecycle()
+    val selectedDocStyle by viewModel.selectedDocStyle.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(statusToast) {
@@ -216,6 +220,7 @@ private fun NexusMainShell(
                                 selected = selected,
                                 onClick = {
                                     currentTab = tab
+                                    showDocumentDesigner = false
                                     if (tab != NexusTab.TOOLS) {
                                         selectedTool = null
                                     }
@@ -254,6 +259,7 @@ private fun NexusMainShell(
                                 selected = selected,
                                 onClick = {
                                     currentTab = tab
+                                    showDocumentDesigner = false
                                     if (tab != NexusTab.TOOLS) {
                                         selectedTool = null
                                     }
@@ -272,7 +278,19 @@ private fun NexusMainShell(
                 }
 
                 Box(modifier = Modifier.fillMaxSize()) {
-                    when (currentTab) {
+                    if (showDocumentDesigner) {
+                        DocumentDesignerScreen(
+                            state = documentDesignerState,
+                            selectedStyle = selectedDocStyle,
+                            onSelectStyle = viewModel::selectDocumentStyle,
+                            onGenerateDocument = viewModel::generateDesignedDocument,
+                            onUpdateDocument = viewModel::updateDesignedDocument,
+                            onExportPdf = { uri -> viewModel.exportDocumentPdf(context, uri) },
+                            onSharePdf = { viewModel.shareDocumentPdf(context) },
+                            onExportWord = { uri -> viewModel.exportDocumentWord(context, uri) },
+                            onBack = { showDocumentDesigner = false }
+                        )
+                    } else when (currentTab) {
                         NexusTab.HOME -> HomeWelcomeScreen(
                             isGuest = viewModel.isGuest,
                             userProfile = userProfile,
@@ -294,6 +312,7 @@ private fun NexusMainShell(
                                 openImageEditorMode = editMode
                                 currentTab = NexusTab.IMAGE
                             },
+                            onOpenDocumentDesigner = { showDocumentDesigner = true },
                             onOpenPlans = { currentTab = NexusTab.PLANS }
                         )
 
@@ -333,6 +352,7 @@ private fun NexusMainShell(
                                 viewModel.resetToolState()
                                 selectedTool = null
                             },
+                            onOpenDocumentDesigner = { showDocumentDesigner = true },
                             onRunTool = viewModel::runAiTool,
                             onSaveCreation = viewModel::saveToolOutput,
                             onToggleFavorite = viewModel::toggleCreationFavorite,

@@ -48,7 +48,7 @@ class FirestoreRepository(private val db: FirebaseFirestore) {
                         docRef.update(
                             mapOf(
                                 "email" to email.take(200),
-                                "displayName" to displayName.ifBlank { "Usuario Nexus" }.take(100),
+                                "displayName" to displayName.ifBlank { "Usuario LuminAI" }.take(100),
                                 "updatedAt" to FieldValue.serverTimestamp()
                             )
                         ).await()
@@ -58,7 +58,7 @@ class FirestoreRepository(private val db: FirebaseFirestore) {
                     UserProfile(id = uid, userId = uid, email = email, displayName = displayName)
                 }
             } else {
-                val safeName = displayName.ifBlank { email.substringBefore("@").ifBlank { "Usuario Nexus" } }.take(100)
+                val safeName = displayName.ifBlank { email.substringBefore("@").ifBlank { "Usuario LuminAI" } }.take(100)
                 val safeEmail = email.take(200)
                 val payload = mapOf(
                     "userId" to uid,

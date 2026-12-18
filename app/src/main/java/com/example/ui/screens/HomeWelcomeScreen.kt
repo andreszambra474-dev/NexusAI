@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Timer
@@ -83,6 +84,7 @@ fun HomeWelcomeScreen(
     onOpenAgentChat: () -> Unit,
     onOpenTool: (AiTool) -> Unit,
     onOpenImageStudio: (Boolean) -> Unit,
+    onOpenDocumentDesigner: () -> Unit,
     onOpenPlans: () -> Unit
 ) {
     val displayName = userProfile?.displayName?.ifBlank { "Creador" } ?: "Invitado"
@@ -205,7 +207,7 @@ fun HomeWelcomeScreen(
                         if (isGuest) {
                             Image(
                                 painter = painterResource(id = R.drawable.img_nexus_hero),
-                                contentDescription = "Bienvenida general de Nexus AI",
+                                contentDescription = "Bienvenida general de LuminAI",
                                 modifier = Modifier.fillMaxSize(),
                                 contentScale = ContentScale.Crop
                             )
@@ -284,7 +286,7 @@ fun HomeWelcomeScreen(
                                         )
                                     }
                                     Text(
-                                        text = "¡Bienvenido a Nexus AI, $displayName!",
+                                        text = "¡Bienvenido a LuminAI, $displayName!",
                                         style = MaterialTheme.typography.titleMedium,
                                         color = Color.White,
                                         modifier = Modifier
@@ -406,7 +408,7 @@ fun HomeWelcomeScreen(
                     Box {
                         Image(
                             painter = painterResource(id = R.drawable.img_agent_avatar),
-                            contentDescription = "Avatar del Agente Nexus AI",
+                            contentDescription = "Avatar del Agente LuminAI",
                             modifier = Modifier
                                 .size(56.dp)
                                 .clip(CircleShape),
@@ -424,7 +426,7 @@ fun HomeWelcomeScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = "Agente Nexus AI",
+                                text = "Agente LuminAI",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -520,6 +522,17 @@ fun HomeWelcomeScreen(
                     onClick = { onOpenImageStudio(true) }
                 )
             }
+            Spacer(modifier = Modifier.height(10.dp))
+            QuickActionCard(
+                title = "Estudio PDF y Documentos con Diseño",
+                subtitle = "Propuestas, informes, CV y Word listos para exportar",
+                icon = Icons.Default.PictureAsPdf,
+                accent = ElectricCyan,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("quick_doc_designer"),
+                onClick = onOpenDocumentDesigner
+            )
         }
 
         // Featured Tools Carousel
@@ -624,7 +637,7 @@ fun HomeWelcomeScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Prueba cualquiera de las 18 herramientas de Nexus AI y guarda tus resultados.",
+                            text = "Prueba cualquiera de las 18 herramientas de LuminAI y guarda tus resultados.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

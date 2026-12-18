@@ -107,7 +107,7 @@ fun AuthScreen(
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.img_nexus_hero),
-                    contentDescription = "Arte visual de bienvenida de Nexus AI",
+                    contentDescription = "Arte visual de bienvenida de LuminAI",
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
@@ -145,7 +145,7 @@ fun AuthScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "NEXUS AI STUDIO",
+                                text = "LuminAI Studio",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = ElectricCyan,
                                 fontWeight = FontWeight.Bold
@@ -164,14 +164,14 @@ fun AuthScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "Bienvenido a Nexus AI",
+                text = "Bienvenido a LuminAI",
                 style = MaterialTheme.typography.displaySmall,
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Chatea con un agente en vivo, genera guiones cortos y largos, crea novelas, diseña prompts y crea o edita imágenes con IA.",
+                text = "Chatea o llama por voz con tu agente, crea PDFs y documentos con diseño, genera guiones cortos y largos, diseña prompts y crea o edita imágenes.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -187,14 +187,14 @@ fun AuthScreen(
                 FeatureHighlightRow(
                     icon = Icons.Default.SmartToy,
                     accent = ElectricCyan,
-                    title = "Agente Nexus en Chat",
+                    title = "Agente LuminAI en Chat y Voz",
                     subtitle = "5 especialistas disponibles en tiempo real"
                 )
                 FeatureHighlightRow(
                     icon = Icons.Default.MovieCreation,
                     accent = AuroraViolet,
-                    title = "18+ Herramientas Profesionales",
-                    subtitle = "Guiones 30-60s, 2-3 min, novelas y prompts"
+                    title = "PDFs con Diseño y 18+ Herramientas",
+                    subtitle = "Documentos profesionales, guiones, novelas y prompts"
                 )
                 FeatureHighlightRow(
                     icon = Icons.Default.Image,

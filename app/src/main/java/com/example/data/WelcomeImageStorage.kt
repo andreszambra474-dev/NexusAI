@@ -34,13 +34,13 @@ class WelcomeImageStorage(private val context: Context) {
     }
 
     suspend fun saveBitmapToGallery(bitmap: Bitmap, title: String): String = withContext(Dispatchers.IO) {
-        val filename = "NexusAI_${title.replace(Regex("[^a-zA-Z0-9_]"), "_").take(24)}_${System.currentTimeMillis()}.png"
+        val filename = "LuminAI_${title.replace(Regex("[^a-zA-Z0-9_]"), "_").take(24)}_${System.currentTimeMillis()}.png"
         val resolver = context.contentResolver
         val contentValues = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, filename)
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/NexusAI")
+                put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/LuminAI")
                 put(MediaStore.Images.Media.IS_PENDING, 1)
             }
         }

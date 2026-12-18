@@ -5,8 +5,16 @@ import android.util.Log
 import com.example.domain.AgentRole
 import com.example.domain.AiTool
 import com.example.domain.ChatMessageEntity
+import com.example.domain.DesignedDocument
+import com.example.domain.DocumentDesignStyle
+import com.example.domain.DocumentSection
 import com.example.domain.ImageAspectRatioOption
 import com.example.domain.PlanTier
+import com.example.domain.WorkDocumentType
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.AspectRatio
@@ -35,7 +43,7 @@ class AiService {
         Firebase.ai.generativeModel(
             modelName = "gemini-3.5-flash-lite",
             systemInstruction = content {
-                text("Eres Nexus AI, asistente inteligente en español. $CLEAN_FORMAT_DIRECTIVE")
+                text("Eres LuminAI, asistente inteligente en español. $CLEAN_FORMAT_DIRECTIVE")
             }
         )
     }
@@ -163,7 +171,7 @@ class AiService {
         extraDetails: String
     ): Flow<String> = flow {
         val model = buildTextModel(
-            "Eres el motor especializado de Nexus AI. Responde en español salvo cuando el usuario pida traducción o prompts en inglés."
+            "Eres el motor especializado de LuminAI. Responde en español salvo cuando el usuario pida traducción o prompts en inglés."
         )
         val composedPrompt = buildString {
             appendLine("Herramienta: ${tool.title}")
@@ -263,7 +271,7 @@ class AiService {
             2 -> "aurora violet, iridescent magenta, and obsidian glass"
             else -> "cobalt blue, silver holograms, and warm amber plasma"
         }
-        val prompt = "A unique futuristic Nexus AI welcome portal artwork personalized for user $displayName ($seedTag), featuring $paletteHint, sleek holographic prism architecture, welcoming luminous atmosphere, high-craft digital art, no text or letters."
+        val prompt = "A unique futuristic LuminAI welcome portal artwork personalized for user $displayName ($seedTag), featuring $paletteHint, sleek holographic prism architecture, welcoming luminous atmosphere, high-craft digital art, no text or letters."
         val model = buildImageModel(ImageAspectRatioOption.LANDSCAPE_16_9)
         val response = withTimeout(60_000L) {
             model.generateContent(prompt)
@@ -274,5 +282,154 @@ class AiService {
         val bitmap = imagePart?.image
             ?: throw IllegalStateException("No se pudo generar la imagen de bienvenida para $email.")
         bitmap to prompt
+    }
+
+    suspend fun generateDesignedDocument(
+        docType: WorkDocumentType,
+        designStyle: DocumentDesignStyle,
+        topic: String,
+        extraDetails: String,
+        authorOrCompany: String
+    ): DesignedDocument = withContext(Dispatchers.IO) {
+        val dateLabel = SimpleDateFormat("dd 'de' MMMM, yyyy", Locale("es", "ES")).format(Date())
+        val safeAuthor = authorOrCompany.trim().ifBlank { "LuminAI Studio" }
+        val jsonPrompt = buildString {
+            appendLine("Genera un documento de trabajo profesional en español listo para diseñar en PDF y Word.")
+            appendLine("Tipo de documento: ${docType.title}")
+            appendLine("Estilo visual: ${designStyle.title} (${designStyle.subtitle})")
+            appendLine("Autor / Empresa: $safeAuthor")
+            appendLine("Tema o contenido solicitado: $topic")
+            if (extraDetails.isNotBlank()) {
+                appendLine("Detalles adicionales / Destinatario: $extraDetails")
+            }
+            appendLine()
+            appendLine("Devuelve ÚNICAMENTE un objeto JSON válido con exactamente estas claves:")
+            appendLine("""{
+  "title": "Título principal claro y profesional",
+  "subtitle": "Subtítulo ejecutivo breve",
+  "executiveSummary": "Párrafo resumen de 3 a 4 líneas destacando el propósito y valor clave",
+  "sections": [
+    {
+      "heading": "1. Título de la sección",
+      "body": "Párrafo profesional detallado y sin signos # ni *",
+      "bullets": ["Punto clave 1", "Punto clave 2", "Punto clave 3"]
+    }
+  ],
+  "footerNote": "Nota de cierre, vigencia o bloque de firma"
+}""")
+            appendLine("Incluye entre 4 y 5 secciones completas, bien redactadas, sin símbolos markdown (#, *, ```).")
+        }
+
+        val docModel = Firebase.ai.generativeModel(
+            modelName = "gemini-3.8-flash",
+            generationConfig = generationConfig {
+                responseMimeType = "application/json"
+            }
+        )
+
+        val rawJson = try {
+            withTimeout(50_000L) {
+                docModel.generateContent(jsonPrompt).text.orEmpty()
+            }
+        } catch (e: TimeoutCancellationException) {
+            Log.w(TAG, "Document JSON gen timed out, falling back to gemini-3.5-flash-lite", e)
+            withTimeout(30_000L) {
+                Firebase.ai.generativeModel(
+                    modelName = "gemini-3.5-flash-lite",
+                    generationConfig = generationConfig {
+                        responseMimeType = "application/json"
+                    }
+                ).generateContent(jsonPrompt).text.orEmpty()
+            }
+        }
+
+        parseDesignedDocumentJson(
+            rawText = rawJson,
+            docType = docType,
+            authorOrCompany = safeAuthor,
+            dateLabel = dateLabel,
+            fallbackTopic = topic
+        )
+    }
+
+    private fun parseDesignedDocumentJson(
+        rawText: String,
+        docType: WorkDocumentType,
+        authorOrCompany: String,
+        dateLabel: String,
+        fallbackTopic: String
+    ): DesignedDocument {
+        val cleaned = rawText
+            .trim()
+            .removePrefix("```json")
+            .removePrefix("```")
+            .removeSuffix("```")
+            .trim()
+        val start = cleaned.indexOf('{')
+        val end = cleaned.lastIndexOf('}')
+        val jsonPayload = if (start >= 0 && end > start) cleaned.substring(start, end + 1) else cleaned
+
+        return try {
+            val obj = JSONObject(jsonPayload)
+            val sectionsArr = obj.optJSONArray("sections")
+            val sections = buildList {
+                if (sectionsArr != null) {
+                    for (i in 0 until sectionsArr.length()) {
+                        val secObj = sectionsArr.optJSONObject(i) ?: continue
+                        val heading = secObj.optString("heading").trim()
+                        val body = secObj.optString("body").trim()
+                        val bulletsArr = secObj.optJSONArray("bullets")
+                        val bullets = buildList {
+                            if (bulletsArr != null) {
+                                for (j in 0 until bulletsArr.length()) {
+                                    val b = bulletsArr.optString(j).trim()
+                                    if (b.isNotBlank()) add(b)
+                                }
+                            }
+                        }
+                        if (heading.isNotBlank() || body.isNotBlank()) {
+                            add(DocumentSection(heading = heading.ifBlank { "Sección ${i + 1}" }, body = body, bullets = bullets))
+                        }
+                    }
+                }
+            }.ifEmpty {
+                listOf(
+                    DocumentSection(
+                        heading = "Desarrollo del Documento",
+                        body = cleaned.ifBlank { fallbackTopic }
+                    )
+                )
+            }
+
+            DesignedDocument(
+                title = obj.optString("title").trim().ifBlank { "${docType.title}: ${fallbackTopic.take(48)}" },
+                subtitle = obj.optString("subtitle").trim().ifBlank { docType.title },
+                documentType = docType.title,
+                authorOrCompany = authorOrCompany,
+                dateLabel = dateLabel,
+                executiveSummary = obj.optString("executiveSummary").trim()
+                    .ifBlank { "Documento diseñado con LuminAI sobre: $fallbackTopic." },
+                sections = sections,
+                footerNote = obj.optString("footerNote").trim()
+                    .ifBlank { "Elaborado por $authorOrCompany • $dateLabel" }
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "Fallback plain parsing for DesignedDocument", e)
+            DesignedDocument(
+                title = "${docType.title}: ${fallbackTopic.take(48)}",
+                subtitle = "Documento profesional diseñado con LuminAI",
+                documentType = docType.title,
+                authorOrCompany = authorOrCompany,
+                dateLabel = dateLabel,
+                executiveSummary = fallbackTopic,
+                sections = listOf(
+                    DocumentSection(
+                        heading = "Contenido Principal",
+                        body = cleaned.ifBlank { fallbackTopic }
+                    )
+                ),
+                footerNote = "Elaborado por $authorOrCompany • $dateLabel"
+            )
+        }
     }
 }

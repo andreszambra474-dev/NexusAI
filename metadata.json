@@ -1,6 +1,6 @@
 {
-  "name": "Nexus AI",
-  "description": "Suite de inteligencia artificial con chat en tiempo real, llamadas de voz Gemini Live, más de 15 herramientas creativas y guiones de video, con acceso como invitado o con Google y planes Spark y Pro.",
+  "name": "LuminAI",
+  "description": "Suite de inteligencia artificial con chat en tiempo real, llamadas de voz Gemini Live, generador de PDFs y documentos con diseño, más de 18 herramientas creativas y acceso como invitado o con Google.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

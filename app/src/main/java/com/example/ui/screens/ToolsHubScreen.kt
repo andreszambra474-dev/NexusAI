@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -78,6 +79,7 @@ fun ToolsHubScreen(
     savedCreations: List<SavedCreation>,
     onSelectTool: (AiTool) -> Unit,
     onCloseTool: () -> Unit,
+    onOpenDocumentDesigner: () -> Unit,
     onRunTool: (AiTool, String, String, String) -> Unit,
     onSaveCreation: (AiTool, String, String) -> Unit,
     onToggleFavorite: (SavedCreation) -> Unit,
@@ -194,6 +196,47 @@ fun ToolsHubScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                item {
+                    Surface(
+                        color = AuroraViolet.copy(alpha = 0.14f),
+                        shape = RoundedCornerShape(18.dp),
+                        border = BorderStroke(1.dp, AuroraViolet.copy(alpha = 0.55f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onOpenDocumentDesigner)
+                            .testTag("tools_open_doc_designer")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.PictureAsPdf,
+                                contentDescription = "Estudio PDF y Documentos",
+                                tint = ElectricCyan,
+                                modifier = Modifier.size(28.dp)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Diseñador de PDFs y Word",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "Crea documentos de trabajo con plantilla visual y expórtalos a PDF o Word.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Default.AutoAwesome,
+                                contentDescription = null,
+                                tint = ElectricCyan
+                            )
+                        }
+                    }
+                }
                 items(filteredTools, key = { it.id }) { tool ->
                     Surface(
                         color = MaterialTheme.colorScheme.surface,
@@ -472,7 +515,7 @@ private fun ToolStudioDetail(
             Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = if (isStreaming) "Generando con Nexus AI..." else "Generar con IA",
+                text = if (isStreaming) "Generando con LuminAI..." else "Generar con IA",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )

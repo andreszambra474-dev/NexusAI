@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Nexus AI"
+rootProject.name = "LuminAI"
 
 include(":app")

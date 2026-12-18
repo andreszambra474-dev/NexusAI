@@ -166,7 +166,7 @@ fun AgentChatScreen(
             AgentRole.SUPPORT -> listOf(
                 "¿Qué incluye el Plan Pro de $19.99?",
                 "Diferencias entre Plan Spark ($11.99) y Plan Pro ($19.99)",
-                "¿Qué herramientas tiene Nexus AI?"
+                "¿Qué herramientas tiene LuminAI?"
             )
             AgentRole.GENERAL -> listOf(
                 "Guión corto de 40s para presentar mi marca",
@@ -728,7 +728,7 @@ fun AgentChatScreen(
                     .padding(horizontal = 20.dp, vertical = 12.dp)
             ) {
                 Text(
-                    text = "Conversaciones con Agente Nexus",
+                    text = "Conversaciones con Agente LuminAI",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )

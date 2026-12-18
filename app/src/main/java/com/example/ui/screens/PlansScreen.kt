@@ -98,7 +98,7 @@ fun PlansScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Planes Nexus AI",
+                                text = "Planes LuminAI",
                                 style = MaterialTheme.typography.headlineSmall,
                                 color = MaterialTheme.colorScheme.onSurface
                             )

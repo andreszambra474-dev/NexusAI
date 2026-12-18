@@ -10,7 +10,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import android.content.Intent
 import com.example.data.AiService
+import com.example.data.DocumentExporter
 import com.example.data.FirestoreRepository
 import com.example.data.GeminiLiveManager
 import com.example.data.GeminiLiveVoice
@@ -19,10 +21,13 @@ import com.example.domain.AgentRole
 import com.example.domain.AiTool
 import com.example.domain.ChatMessageEntity
 import com.example.domain.ChatSession
+import com.example.domain.DesignedDocument
+import com.example.domain.DocumentDesignStyle
 import com.example.domain.ImageAspectRatioOption
 import com.example.domain.PlanTier
 import com.example.domain.SavedCreation
 import com.example.domain.UserProfile
+import com.example.domain.WorkDocumentType
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
@@ -76,6 +81,13 @@ sealed interface LiveCallUiState {
     data class Error(val message: String) : LiveCallUiState
 }
 
+sealed interface DocumentDesignerUiState {
+    data object Idle : DocumentDesignerUiState
+    data object Loading : DocumentDesignerUiState
+    data class Ready(val document: DesignedDocument) : DocumentDesignerUiState
+    data class Error(val message: String) : DocumentDesignerUiState
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class NexusViewModel(
     private val currentUserId: String?,
@@ -96,7 +108,7 @@ class NexusViewModel(
             ChatSession(
                 id = "guest_session_1",
                 userId = "guest",
-                title = "Chat con Agente Nexus",
+                title = "Chat con Agente LuminAI",
                 agentRole = AgentRole.GENERAL.id,
                 lastMessage = AgentRole.GENERAL.greeting,
                 messageCount = 0L,
@@ -222,6 +234,12 @@ class NexusViewModel(
 
     private val _liveCallState = MutableStateFlow<LiveCallUiState>(LiveCallUiState.Idle)
     val liveCallState: StateFlow<LiveCallUiState> = _liveCallState.asStateFlow()
+
+    private val _documentDesignerState = MutableStateFlow<DocumentDesignerUiState>(DocumentDesignerUiState.Idle)
+    val documentDesignerState: StateFlow<DocumentDesignerUiState> = _documentDesignerState.asStateFlow()
+
+    private val _selectedDocStyle = MutableStateFlow(DocumentDesignStyle.CORPORATE_BLUE)
+    val selectedDocStyle: StateFlow<DocumentDesignStyle> = _selectedDocStyle.asStateFlow()
 
     private val liveUserTranscriptBuffer = StringBuilder()
     private val liveAgentTranscriptBuffer = StringBuilder()
@@ -567,7 +585,7 @@ class NexusViewModel(
             viewModelScope.launch {
                 try {
                     firestoreRepository.saveCreation(currentUserId, creation)
-                    _statusToast.value = "Guardado en tu biblioteca de Nexus AI."
+                    _statusToast.value = "Guardado en tu biblioteca de LuminAI."
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -819,6 +837,109 @@ class NexusViewModel(
     fun dismissLiveCallError() {
         if (_liveCallState.value is LiveCallUiState.Error) {
             _liveCallState.value = LiveCallUiState.Idle
+        }
+    }
+
+    fun selectDocumentStyle(style: DocumentDesignStyle) {
+        _selectedDocStyle.value = style
+    }
+
+    fun generateDesignedDocument(
+        docType: WorkDocumentType,
+        topic: String,
+        extraDetails: String,
+        authorOrCompany: String
+    ) {
+        if (topic.isBlank()) return
+        val style = _selectedDocStyle.value
+        viewModelScope.launch {
+            _documentDesignerState.value = DocumentDesignerUiState.Loading
+            try {
+                val doc = aiService.generateDesignedDocument(
+                    docType = docType,
+                    designStyle = style,
+                    topic = topic.trim(),
+                    extraDetails = extraDetails.trim(),
+                    authorOrCompany = authorOrCompany.trim()
+                )
+                _documentDesignerState.value = DocumentDesignerUiState.Ready(doc)
+            } catch (e: TimeoutCancellationException) {
+                Log.e(TAG, "Designed document timed out", e)
+                _documentDesignerState.value = DocumentDesignerUiState.Error(
+                    "El diseño del documento tardó demasiado. Intenta de nuevo."
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Designed document failed", e)
+                _documentDesignerState.value = DocumentDesignerUiState.Error(
+                    e.localizedMessage ?: "No se pudo diseñar el documento."
+                )
+            }
+        }
+    }
+
+    fun updateDesignedDocument(updated: DesignedDocument) {
+        _documentDesignerState.value = DocumentDesignerUiState.Ready(updated)
+    }
+
+    fun resetDocumentDesigner() {
+        _documentDesignerState.value = DocumentDesignerUiState.Idle
+    }
+
+    fun exportDocumentPdf(context: Context, uri: Uri) {
+        val current = _documentDesignerState.value as? DocumentDesignerUiState.Ready ?: return
+        val style = _selectedDocStyle.value
+        viewModelScope.launch {
+            try {
+                DocumentExporter.writePdfToUri(context, uri, current.document, style)
+                _statusToast.value = "PDF con diseño guardado correctamente."
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "PDF export failed", e)
+                _statusToast.value = "No se pudo guardar el PDF: ${e.localizedMessage}"
+            }
+        }
+    }
+
+    fun shareDocumentPdf(context: Context) {
+        val current = _documentDesignerState.value as? DocumentDesignerUiState.Ready ?: return
+        val style = _selectedDocStyle.value
+        viewModelScope.launch {
+            try {
+                val shareUri = DocumentExporter.createShareablePdfUri(context, current.document, style)
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/pdf"
+                    putExtra(Intent.EXTRA_STREAM, shareUri)
+                    putExtra(Intent.EXTRA_SUBJECT, current.document.title)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(
+                    Intent.createChooser(shareIntent, "Compartir PDF diseñado con LuminAI")
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "PDF share failed", e)
+                _statusToast.value = "No se pudo compartir el PDF: ${e.localizedMessage}"
+            }
+        }
+    }
+
+    fun exportDocumentWord(context: Context, uri: Uri) {
+        val current = _documentDesignerState.value as? DocumentDesignerUiState.Ready ?: return
+        val style = _selectedDocStyle.value
+        viewModelScope.launch {
+            try {
+                DocumentExporter.writeWordDocToUri(context, uri, current.document, style)
+                _statusToast.value = "Documento Word (.doc) guardado correctamente."
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Word export failed", e)
+                _statusToast.value = "No se pudo guardar el documento Word: ${e.localizedMessage}"
+            }
         }
     }
 
